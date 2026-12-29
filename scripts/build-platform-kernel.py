@@ -116,7 +116,10 @@ def main():
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, destination)
     prelinked = None
-    if ctx.board.get('kernel', {}).get('prelink'):
+    # Only the explicit prelink defconfig composes with the original iPadOS
+    # kernelcache. The source-kernel configurations (polaris_defconfig) must
+    # stay source-only: check-platform-kernel.py refuses a prelinked report.
+    if 'prelink' in args.defconfig and ctx.board.get('kernel', {}).get('prelink'):
         print('Prelink pass: composing with the original iPadOS 17 kernelcache', flush=True)
         prelinked = kernel.prelink(ctx)
         print(f'PASS: prelinked kernel {prelinked} sha256 '
