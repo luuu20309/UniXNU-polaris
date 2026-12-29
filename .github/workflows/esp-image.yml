@@ -33,14 +33,20 @@ jobs:
       - name: Build the FAT32 image
         run: |
           truncate -s 128M esp.img
-          mformat -i esp.img -v POLARISESP ::
+          # -F forces FAT32; mformat's default at 128 MiB is FAT16.
+          mformat -F -i esp.img -v POLARISESP ::
           mcopy -s -i esp.img out/polaris-esp/EFI ::/
           mdir -i esp.img ::/EFI/UniXNU/Payloads/ > listing.txt
           cat listing.txt
+          minfo -i esp.img :: | tee minfo.txt
+          grep -q 'FAT32' minfo.txt
+          shasum -a 256 esp.img | tee esp.img.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: polaris-esp-image
           path: |
             esp.img
+            esp.img.sha256
             listing.txt
+            minfo.txt
             out/polaris-esp/esp.json
