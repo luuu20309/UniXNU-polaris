@@ -108,11 +108,12 @@ def build(*, cpu_count=1, dram_size=DRAM_SIZE_6, owned_memory_size=0x40000000, s
             ('darwinboot-memory-size', u64(owned_memory_size)),
             ('darwinboot-memory-range', u64(DRAM_BASE, dram_size)),
             ('crypto-hash-method', b'sha2-384\0'),
+            ('amfi-only-platform-code', u32(1)),
             *empty_nvram_proxy(),
         ], [node('memory-map'), node('manifest-properties')]),
         node('cpus', [('#address-cells', u32(1)), ('#size-cells', u32(0))], cpus),
         node('psci', [('compatible', b'arm,psci-1.0\0'), ('method', b'smc\0')]),
-        node('defaults', [('sleep-disabled', u32(1))]), node('options'),
+        node('defaults', [('sleep-disabled', u32(1)), ('vmm-present', u32(1))]), node('options'),
         node('product', [('product-name', b'Mi MIX 2S\0'),
                          ('model', b'xiaomi,polaris\0')]),
         node('arm-io', [
